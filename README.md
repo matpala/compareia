@@ -1,8 +1,10 @@
 # CompareIA — Comparación de generación de código por modelos de IA
 
-Repositorio para **comparar qué produce cada modelo de IA** ante el **mismo prompt**. Todas las carpetas del proyecto contienen implementaciones independientes del mismo encargo: un clon moderno de Space Invaders.
+Repositorio para **comparar qué produce cada modelo de IA** ante el **mismo prompt**. Cada carpeta contiene una implementación independiente del mismo encargo: un clon moderno de Space Invaders.
 
-El prompt compartido vive en [`prompt_base`](prompt_base). No está hiperdetallado **a propósito**: deja margen para que cada modelo decida arquitectura, nombres, estructura de archivos, estilo visual y detalles de implementación. Así la comparación refleja no solo si “cumplen la lista”, sino **cómo interpretan** un brief abierto.
+El prompt compartido vive en [`prompt_base`](prompt_base). No está hiperdetallado **a propósito**: deja margen para que cada modelo decida arquitectura, nombres, estructura de archivos, estilo visual y detalles de implementación. Así la comparación refleja no solo si cumplen la lista de requisitos, sino **cómo interpretan** un brief abierto.
+
+**20 implementaciones** en carpetas separadas (más `composer-2.5` con tres archivos enlazados).
 
 ## Prompt común (`prompt_base`)
 
@@ -23,67 +25,72 @@ Requisitos que todos deben cubrir (cada IA puede organizarlos a su manera):
 
 ```
 compareia/
-├── prompt_base              # Prompt único enviado a cada modelo
+├── prompt_base
 ├── README.md
-├── composer-2.5/          # Cursor Composer 2.5
 ├── claude-sonnet-4.6-adaptative/
+├── composer-2.5/              # único con HTML + CSS + JS separados
 ├── deepseek-v4/
 ├── free-models-router/
 ├── gemini-2.5-pro/
 ├── gemini-3.1-pro/
+├── GLM-5.1/
 ├── gpt-4.1/
 ├── gpt-5.3-instant/
 ├── gpt-5.5-think/
+├── GPT-5.4-High/
+├── GPT-5.5-High/
 ├── Hy3-preview-free-high/
 ├── kimi-K2.6-Thinking/
 ├── minimax-2.7-max/
+├── MimoV2.5-Pro/
 ├── nemotron-3-super-free/
 ├── Qwen3.6-Max-Preview/
 ├── qwen3.6-plus/
-├── qwen3-Coder/
-└── … (una carpeta por modelo)
+└── qwen3-Coder/
 ```
-
-Cada carpeta de modelo incluye su **código fuente** (por ejemplo `index.html` solo, o `index.html` + `style.css` + `game.js`, según lo que haya generado esa IA).
 
 ## Tabla de modelos y archivos
 
-| Modelo | Carpeta | Archivo principal | Estructura | Archivos en la carpeta |
-|--------|---------|-------------------|------------|-------------------------|
-| Cursor Composer 2.5 | [composer-2.5/](composer-2.5/) | [index.html](composer-2.5/index.html) | 3 archivos enlazados | `index.html`, `style.css`, `game.js` |
-| Claude Sonnet 4.6 Adaptive | [claude-sonnet-4.6-adaptative/](claude-sonnet-4.6-adaptative/) | [index.html](claude-sonnet-4.6-adaptative/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| DeepSeek V4 | [deepseek-v4/](deepseek-v4/) | [index.html](deepseek-v4/index.html) | HTML monolítico | `index.html` (CSS y JS inline; generación aparentemente truncada) |
-| Free Models Router | [free-models-router/](free-models-router/) | [index.html](free-models-router/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| Gemini 2.5 Pro | [gemini-2.5-pro/](gemini-2.5-pro/) | [index.html](gemini-2.5-pro/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| Gemini 3.1 Pro | [gemini-3.1-pro/](gemini-3.1-pro/) | [index.html](gemini-3.1-pro/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| GPT-4.1 | [gpt-4.1/](gpt-4.1/) | [index.html](gpt-4.1/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| GPT-5.3 Instant | [gpt-5.3-instant/](gpt-5.3-instant/) | [index.html](gpt-5.3-instant/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| GPT-5.5 Think | [gpt-5.5-think/](gpt-5.5-think/) | [index.html](gpt-5.5-think/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| Hy3 Preview Free High | [Hy3-preview-free-high/](Hy3-preview-free-high/) | [index.html](Hy3-preview-free-high/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| Kimi K2.6 Thinking | [kimi-K2.6-Thinking/](kimi-K2.6-Thinking/) | [index.html](kimi-K2.6-Thinking/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| MiniMax 2.7 Max | [minimax-2.7-max/](minimax-2.7-max/) | [index.html](minimax-2.7-max/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| Nemotron 3 Super Free | [nemotron-3-super-free/](nemotron-3-super-free/) | [index.html](nemotron-3-super-free/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| Qwen3.6 Max Preview | [Qwen3.6-Max-Preview/](Qwen3.6-Max-Preview/) | [index.html](Qwen3.6-Max-Preview/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| Qwen3.6 Plus | [qwen3.6-plus/](qwen3.6-plus/) | [index.html](qwen3.6-plus/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
-| Qwen3 Coder | [qwen3-Coder/](qwen3-Coder/) | [index.html](qwen3-Coder/index.html) | HTML monolítico | `index.html` (CSS y JS inline) |
+| Modelo | Carpeta | Archivo principal | Estructura | Archivos | Líneas (`index.html`) |
+|--------|---------|-------------------|------------|----------|------------------------|
+| Claude Sonnet 4.6 Adaptive | [claude-sonnet-4.6-adaptative/](claude-sonnet-4.6-adaptative/) | [index.html](claude-sonnet-4.6-adaptative/index.html) | HTML monolítico | `index.html` | ~1120 |
+| Cursor Composer 2.5 | [composer-2.5/](composer-2.5/) | [index.html](composer-2.5/index.html) | **3 archivos enlazados** | `index.html`, `style.css`, `game.js` | ~43 (+ CSS/JS externos) |
+| DeepSeek V4 | [deepseek-v4/](deepseek-v4/) | [index.html](deepseek-v4/index.html) | HTML monolítico | `index.html` | ~1192 |
+| Free Models Router | [free-models-router/](free-models-router/) | [index.html](free-models-router/index.html) | HTML monolítico | `index.html` | ~492 |
+| Gemini 2.5 Pro | [gemini-2.5-pro/](gemini-2.5-pro/) | [index.html](gemini-2.5-pro/index.html) | HTML monolítico | `index.html` | ~533 |
+| Gemini 3.1 Pro | [gemini-3.1-pro/](gemini-3.1-pro/) | [index.html](gemini-3.1-pro/index.html) | HTML monolítico | `index.html` | ~573 |
+| GLM 5.1 | [GLM-5.1/](GLM-5.1/) | [index.html](GLM-5.1/index.html) | HTML monolítico | `index.html` | ~782 |
+| GPT-4.1 | [gpt-4.1/](gpt-4.1/) | [index.html](gpt-4.1/index.html) | HTML monolítico | `index.html` | ~518 |
+| GPT-5.3 Instant | [gpt-5.3-instant/](gpt-5.3-instant/) | [index.html](gpt-5.3-instant/index.html) | HTML monolítico | `index.html` | ~1168 |
+| GPT-5.4 High | [GPT-5.4-High/](GPT-5.4-High/) | [index.html](GPT-5.4-High/index.html) | HTML monolítico | `index.html` | ~928 |
+| GPT-5.5 High | [GPT-5.5-High/](GPT-5.5-High/) | [index.html](GPT-5.5-High/index.html) | HTML monolítico | `index.html` | ~884 |
+| GPT-5.5 Think | [gpt-5.5-think/](gpt-5.5-think/) | [index.html](gpt-5.5-think/index.html) | HTML monolítico | `index.html` | ~850 |
+| Hy3 Preview Free High | [Hy3-preview-free-high/](Hy3-preview-free-high/) | [index.html](Hy3-preview-free-high/index.html) | HTML monolítico | `index.html` | ~740 |
+| Kimi K2.6 Thinking | [kimi-K2.6-Thinking/](kimi-K2.6-Thinking/) | [index.html](kimi-K2.6-Thinking/index.html) | HTML monolítico | `index.html` | ~1142 |
+| MiniMax 2.7 Max | [minimax-2.7-max/](minimax-2.7-max/) | [index.html](minimax-2.7-max/index.html) | HTML monolítico | `index.html` | ~1105 |
+| Mimo V2.5 Pro | [MimoV2.5-Pro/](MimoV2.5-Pro/) | [index.html](MimoV2.5-Pro/index.html) | HTML monolítico | `index.html` | ~926 |
+| Nemotron 3 Super Free | [nemotron-3-super-free/](nemotron-3-super-free/) | [index.html](nemotron-3-super-free/index.html) | HTML monolítico | `index.html` | ~511 |
+| Qwen3.6 Max Preview | [Qwen3.6-Max-Preview/](Qwen3.6-Max-Preview/) | [index.html](Qwen3.6-Max-Preview/index.html) | HTML monolítico | `index.html` | ~672 |
+| Qwen3.6 Plus | [qwen3.6-plus/](qwen3.6-plus/) | [index.html](qwen3.6-plus/index.html) | HTML monolítico | `index.html` | ~1326 |
+| Qwen3 Coder | [qwen3-Coder/](qwen3-Coder/) | [index.html](qwen3-Coder/index.html) | HTML monolítico | `index.html` | ~965 |
 
 **Leyenda de estructura**
 
-- **HTML monolítico**: todo en un solo `index.html` con bloques `<style>` y `<script>` embebidos.
-- **3 archivos enlazados**: `index.html` + hoja de estilos + script externos (como permite el `prompt_base`).
+- **HTML monolítico**: un solo `index.html` con `<style>` y `<script>` embebidos (CSS y JS inline).
+- **3 archivos enlazados**: `index.html` + `style.css` + `game.js` externos, como permite el `prompt_base`.
 
-> Para abrir el juego directamente en el navegador, usa el enlace de **Archivo principal** de cada fila.
+Las líneas de `index.html` son orientativas (incluyen HTML, CSS y JS en monolíticos). Sirven para comparar volumen de código generado, no calidad.
+
+> Abre el juego con el enlace **Archivo principal** de cada fila.
 
 ## Cómo probar una implementación
 
-1. Entra en la carpeta del modelo que quieras revisar.
-2. Abre `index.html` en el navegador (o el archivo principal que use esa carpeta).
+1. Entra en la carpeta del modelo.
+2. Abre `index.html` en el navegador.
 
-No hace falta instalar dependencias: son proyectos estáticos en el cliente.
+No hace falta instalar dependencias ni levantar un servidor.
 
 ## Controles habituales
-
-La mayoría de variantes siguen convenciones similares, aunque pueden variar según el modelo:
 
 | Acción | Teclas habituales |
 |--------|-------------------|
@@ -91,27 +98,31 @@ La mayoría de variantes siguen convenciones similares, aunque pueden variar seg
 | Disparar | `Espacio` |
 | Pausa | `P` (si está implementada) |
 
-Consulta el overlay o comentarios dentro de cada carpeta si los controles difieren.
+Revisa el overlay o comentarios en cada carpeta si los controles difieren.
 
 ## Qué comparar entre modelos
 
-Ideas útiles al revisar las carpetas lado a lado:
-
-- **Interpretación del prompt abierto**: un solo archivo vs tres; cantidad de comentarios; nombres y organización del código
+- **Interpretación del prompt abierto**: un archivo vs tres; comentarios; organización del código
 - **Completitud**: boss, barra de vida, disparos enemigos, pantallas de fin de partida
-- **Calidad visual**: neón, partículas, estrellas, pulido del HUD
-- **Jugabilidad**: dificultad, colisiones, sensación de controles
-- **Robustez**: manejo de estados (menú, pausa, game over), edge cases
+- **Calidad visual**: neón, partículas, estrellas, HUD
+- **Jugabilidad**: dificultad, colisiones, controles
+- **Robustez**: menú, pausa, game over, casos límite
+- **Tamaño del entregable**: líneas en un solo HTML vs separación en módulos
 
 ## Ejemplo: `composer-2.5`
 
-La carpeta [`composer-2.5`](composer-2.5/) contiene la versión generada con **Cursor Composer 2.5**:
+La carpeta [`composer-2.5`](composer-2.5/) es la única que separa responsabilidades en tres archivos:
 
 - `index.html` — estructura, HUD y overlays
 - `style.css` — interfaz neón y pantallas modales
-- `game.js` — lógica, canvas, partículas, formación, jefe y estados del juego
+- `game.js` — lógica, canvas, partículas, formación, jefe y estados
 
-Mecánicas destacadas de esa variante: formación 5×11, jefe con 120 HP y cuatro patrones de ataque, 3 vidas, partículas y fondo estrellado.
+Mecánicas destacadas: formación 5×11, jefe con 120 HP y cuatro patrones de ataque, 3 vidas, partículas y fondo estrellado.
+
+## Notas sobre variantes
+
+- **`deepseek-v4`**: versión actual con `index.html` cerrado (`</script>`, `</body>`, `</html>`) y juego ejecutable. Una generación anterior en el repo había quedado truncada a mitad del método `update()` del boss; la carpeta actual corresponde a una entrega completa.
+- **Modelos nuevos en el repo**: `GLM-5.1`, `GPT-5.4-High`, `GPT-5.5-High`, `MimoV2.5-Pro`.
 
 ## Tecnologías (común a todas las variantes)
 
@@ -122,4 +133,4 @@ Mecánicas destacadas de esa variante: formación 5×11, jefe con 120 HP y cuatr
 
 ## Uso
 
-Proyecto de comparación y aprendizaje. Puedes ejecutar cada carpeta por separado, contrastar enfoques y reutilizar ideas en tu propia implementación.
+Proyecto de comparación y aprendizaje. Ejecuta cada carpeta por separado, contrasta enfoques y reutiliza ideas en tu propia implementación.
