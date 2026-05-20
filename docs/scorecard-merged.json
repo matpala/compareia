@@ -1,0 +1,344 @@
+[
+  {
+    "dir": "composer-2.5",
+    "c": 5,
+    "v": 5,
+    "b": 5,
+    "k": 5,
+    "jStatic": 4,
+    "jPlaytest": 5,
+    "j": 5,
+    "sigma": 5,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": false,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "GPT-5.5-High",
+    "c": 5,
+    "v": 5,
+    "b": 5,
+    "k": 4,
+    "jStatic": 4,
+    "jPlaytest": 5,
+    "j": 5,
+    "sigma": 4.8,
+    "playtest": {
+      "animated": true,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "claude-sonnet-4.6-adaptative",
+    "c": 5,
+    "v": 5,
+    "b": 4,
+    "k": 5,
+    "jStatic": 4,
+    "jPlaytest": 5,
+    "j": 5,
+    "sigma": 4.8,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "qwen3.6-plus",
+    "c": 5,
+    "v": 5,
+    "b": 4,
+    "k": 5,
+    "jStatic": 4,
+    "jPlaytest": 5,
+    "j": 5,
+    "sigma": 4.8,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "GLM-5.1",
+    "c": 5,
+    "v": 5,
+    "b": 4,
+    "k": 4,
+    "jStatic": 4,
+    "jPlaytest": 5,
+    "j": 5,
+    "sigma": 4.6,
+    "playtest": {
+      "animated": true,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "deepseek-v4",
+    "c": 5,
+    "v": 5,
+    "b": 4,
+    "k": 5,
+    "jStatic": 3,
+    "jPlaytest": 5,
+    "j": 4,
+    "sigma": 4.6,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "gpt-5.3-instant",
+    "c": 5,
+    "v": 5,
+    "b": 4,
+    "k": 4,
+    "jStatic": 5,
+    "jPlaytest": 5,
+    "j": 5,
+    "sigma": 4.6,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "gpt-5.5-think",
+    "c": 5,
+    "v": 5,
+    "b": 4,
+    "k": 4,
+    "jStatic": 4,
+    "jPlaytest": 5,
+    "j": 5,
+    "sigma": 4.6,
+    "playtest": {
+      "animated": true,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "minimax-2.7-max",
+    "c": 5,
+    "v": 5,
+    "b": 5,
+    "k": 5,
+    "jStatic": 3,
+    "jPlaytest": 3,
+    "j": 3,
+    "sigma": 4.6,
+    "playtest": {
+      "animated": false,
+      "frozen": true,
+      "scoreChanged": false,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "MimoV2.5-Pro",
+    "c": 5,
+    "v": 5,
+    "b": 4,
+    "k": 4,
+    "jStatic": 4,
+    "jPlaytest": 4,
+    "j": 4,
+    "sigma": 4.4,
+    "playtest": {
+      "animated": true,
+      "frozen": true,
+      "scoreChanged": false,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "kimi-K2.6-Thinking",
+    "c": 5,
+    "v": 5,
+    "b": 4,
+    "k": 5,
+    "jStatic": 4,
+    "jPlaytest": 3,
+    "j": 3,
+    "sigma": 4.4,
+    "playtest": {
+      "animated": false,
+      "frozen": true,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "qwen3-Coder",
+    "c": 5,
+    "v": 5,
+    "b": 3,
+    "k": 5,
+    "jStatic": 3,
+    "jPlaytest": 4,
+    "j": 4,
+    "sigma": 4.4,
+    "playtest": {
+      "animated": false,
+      "frozen": true,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "gemini-3.1-pro",
+    "c": 5,
+    "v": 4,
+    "b": 4,
+    "k": 4,
+    "jStatic": 3,
+    "jPlaytest": 5,
+    "j": 4,
+    "sigma": 4.2,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "GPT-5.4-High",
+    "c": 5,
+    "v": 4,
+    "b": 3,
+    "k": 4,
+    "jStatic": 3,
+    "jPlaytest": 5,
+    "j": 4,
+    "sigma": 4,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": false,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "gpt-4.1",
+    "c": 5,
+    "v": 4,
+    "b": 3,
+    "k": 4,
+    "jStatic": 4,
+    "jPlaytest": 4,
+    "j": 4,
+    "sigma": 4,
+    "playtest": {
+      "animated": true,
+      "frozen": true,
+      "scoreChanged": false,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "Qwen3.6-Max-Preview",
+    "c": 4,
+    "v": 5,
+    "b": 3,
+    "k": 4,
+    "jStatic": 3,
+    "jPlaytest": 3,
+    "j": 3,
+    "sigma": 3.8,
+    "playtest": {
+      "animated": false,
+      "frozen": true,
+      "scoreChanged": false,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "Hy3-preview-free-high",
+    "c": 5,
+    "v": 4,
+    "b": 2,
+    "k": 4,
+    "jStatic": 3,
+    "jPlaytest": 3,
+    "j": 3,
+    "sigma": 3.6,
+    "playtest": {
+      "animated": false,
+      "frozen": true,
+      "scoreChanged": false,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "gemini-2.5-pro",
+    "c": 5,
+    "v": 4,
+    "b": 3,
+    "k": 4,
+    "jStatic": 3,
+    "jPlaytest": 3,
+    "j": 2,
+    "sigma": 3.6,
+    "playtest": {
+      "animated": false,
+      "frozen": true,
+      "scoreChanged": true,
+      "consoleErrors": [
+        "Cannot read properties of undefined (reading 'forEach')"
+      ]
+    }
+  },
+  {
+    "dir": "nemotron-3-super-free",
+    "c": 5,
+    "v": 3,
+    "b": 2,
+    "k": 4,
+    "jStatic": 2,
+    "jPlaytest": 5,
+    "j": 3,
+    "sigma": 3.4,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  },
+  {
+    "dir": "free-models-router",
+    "c": 5,
+    "v": 3,
+    "b": 2,
+    "k": 3,
+    "jStatic": 2,
+    "jPlaytest": 5,
+    "j": 3,
+    "sigma": 3.2,
+    "playtest": {
+      "animated": false,
+      "frozen": false,
+      "scoreChanged": true,
+      "consoleErrors": []
+    }
+  }
+]

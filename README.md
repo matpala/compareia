@@ -100,6 +100,35 @@ No hace falta instalar dependencias ni levantar un servidor.
 
 Revisa el overlay o comentarios en cada carpeta si los controles difieren.
 
+## Scorecard (resumen)
+
+Escala **1–5**: **C** cumplimiento · **V** visual · **B** boss · **K** código · **J** jugabilidad (afinada con playtest en navegador, ~90 s por modelo) · **Σ** promedio.
+
+| # | Modelo | C | V | B | K | J | **Σ** |
+|---|--------|---|---|---|---|---|-------|
+| 1 | [composer-2.5](composer-2.5/) | 5 | 5 | 5 | 5 | 5 | **5.00** |
+| 2 | [GPT-5.5-High](GPT-5.5-High/) | 5 | 5 | 5 | 4 | 5 | **4.80** |
+| 3 | [claude-sonnet-4.6-adaptative](claude-sonnet-4.6-adaptative/) | 5 | 5 | 4 | 5 | 5 | **4.80** |
+| 4 | [qwen3.6-plus](qwen3.6-plus/) | 5 | 5 | 4 | 5 | 5 | **4.80** |
+| 5 | [GLM-5.1](GLM-5.1/) | 5 | 5 | 4 | 4 | 5 | **4.60** |
+| 6 | [deepseek-v4](deepseek-v4/) | 5 | 5 | 4 | 5 | 4 | **4.60** |
+| 7 | [gpt-5.3-instant](gpt-5.3-instant/) | 5 | 5 | 4 | 4 | 5 | **4.60** |
+| 8 | [gpt-5.5-think](gpt-5.5-think/) | 5 | 5 | 4 | 4 | 5 | **4.60** |
+| 9 | [minimax-2.7-max](minimax-2.7-max/) | 5 | 5 | 5 | 5 | 3 | **4.60** |
+| 10 | [MimoV2.5-Pro](MimoV2.5-Pro/) | 5 | 5 | 4 | 4 | 4 | **4.40** |
+| 11 | [kimi-K2.6-Thinking](kimi-K2.6-Thinking/) | 5 | 5 | 4 | 5 | 3 | **4.40** |
+| 12 | [qwen3-Coder](qwen3-Coder/) | 5 | 5 | 3 | 5 | 4 | **4.40** |
+| 13 | [gemini-3.1-pro](gemini-3.1-pro/) | 5 | 4 | 4 | 4 | 4 | **4.20** |
+| 14 | [GPT-5.4-High](GPT-5.4-High/) | 5 | 4 | 3 | 4 | 4 | **4.00** |
+| 15 | [gpt-4.1](gpt-4.1/) | 5 | 4 | 3 | 4 | 4 | **4.00** |
+| 16 | [Qwen3.6-Max-Preview](Qwen3.6-Max-Preview/) | 4 | 5 | 3 | 4 | 3 | **3.80** |
+| 17 | [Hy3-preview-free-high](Hy3-preview-free-high/) | 5 | 4 | 2 | 4 | 3 | **3.60** |
+| 18 | [gemini-2.5-pro](gemini-2.5-pro/) | 5 | 4 | 3 | 4 | 2 | **3.60** |
+| 19 | [nemotron-3-super-free](nemotron-3-super-free/) | 5 | 3 | 2 | 4 | 3 | **3.40** |
+| 20 | [free-models-router](free-models-router/) | 5 | 3 | 2 | 3 | 3 | **3.20** |
+
+**J** combina análisis estático + playtest Playwright (`node docs/browser-playtest.js`) + topes manuales (boss trivial, errores en consola). Detalle: [`docs/SCORECARD.md`](docs/SCORECARD.md) · datos: [`docs/scorecard-merged.json`](docs/scorecard-merged.json).
+
 ## Qué comparar entre modelos
 
 - **Interpretación del prompt abierto**: un archivo vs tres; comentarios; organización del código
@@ -130,6 +159,16 @@ Mecánicas destacadas: formación 5×11, jefe con 120 HP y cuatro patrones de at
 - CSS3
 - JavaScript (Canvas 2D API)
 - Sin frameworks ni dependencias externas en tiempo de ejecución
+
+## Documentación de análisis
+
+| Documento | Contenido |
+|-----------|-----------|
+| [`docs/REPORTE-COMPARATIVO.md`](docs/REPORTE-COMPARATIVO.md) | Hallazgos, familias de código, rankings cualitativos |
+| [`docs/SCORECARD.md`](docs/SCORECARD.md) | Puntuación 1–5 por modelo (cumplimiento, visual, boss, código, jugabilidad) |
+| [`docs/scorecard-data.json`](docs/scorecard-data.json) | Datos estáticos (`node docs/scorecard-analyze.js`) |
+| [`docs/playtest-results.json`](docs/playtest-results.json) | Playtest navegador (`node docs/browser-playtest.js`) |
+| [`docs/scorecard-merged.json`](docs/scorecard-merged.json) | Scorecard fusionado (`node docs/merge-playtest-scores.js`) |
 
 ## Uso
 
