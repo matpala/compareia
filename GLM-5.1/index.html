@@ -3,1007 +3,822 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Space Invaders - Neon Edition</title>
+<title>Space Invaders — Neon Edition</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  background: #000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  overflow: hidden;
-  font-family: 'Courier New', monospace;
-}
-#gameContainer {
-  position: relative;
-}
-canvas {
-  display: block;
-  border: 2px solid #0ff;
-  box-shadow: 0 0 20px #0ff, 0 0 40px #0ff3, inset 0 0 20px #0ff1;
-}
-#ui {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  display: flex;
-  justify-content: space-between;
-  color: #0ff;
-  font-size: 18px;
-  text-shadow: 0 0 10px #0ff;
-  pointer-events: none;
-  z-index: 10;
-}
-#overlay {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: rgba(0,0,0,0.85);
-  z-index: 20;
-  color: #0ff;
-  text-align: center;
-}
-#overlay.hidden { display: none; }
-#overlay h1 {
-  font-size: 48px;
-  text-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
-  margin-bottom: 20px;
-}
-#overlay h2 {
-  font-size: 32px;
-  margin-bottom: 10px;
-}
-#overlay p {
-  font-size: 18px;
-  margin-bottom: 10px;
-  color: #aaa;
-}
-#overlay .score-display {
-  font-size: 24px;
-  color: #ff0;
-  text-shadow: 0 0 10px #ff0;
-  margin: 10px 0;
-}
-#overlay .start-btn {
-  margin-top: 20px;
-  padding: 12px 30px;
-  font-size: 20px;
-  background: transparent;
-  border: 2px solid #0ff;
-  color: #0ff;
-  cursor: pointer;
-  font-family: 'Courier New', monospace;
-  text-shadow: 0 0 10px #0ff;
-  box-shadow: 0 0 10px #0ff3;
-  transition: all 0.3s;
-}
-#overlay .start-btn:hover {
-  background: #0ff;
-  color: #000;
-  box-shadow: 0 0 20px #0ff;
-}
-.lives-display span {
-  color: #f0f;
-  text-shadow: 0 0 8px #f0f;
-}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;overflow:hidden;display:flex;justify-content:center;align-items:center;height:100vh;font-family:'Courier New',monospace}
+  canvas{display:block;border:1px solid rgba(0,255,255,.15);box-shadow:0 0 30px rgba(0,255,255,.08)}
 </style>
 </head>
 <body>
-<div id="gameContainer">
-  <canvas id="gameCanvas" width="800" height="600"></canvas>
-  <div id="ui">
-    <div id="scoreDisplay">SCORE: 0</div>
-    <div id="levelDisplay">LEVEL 1</div>
-    <div id="livesDisplay" class="lives-display"></div>
-  </div>
-  <div id="overlay">
-    <h1>SPACE INVADERS</h1>
-    <h2>NEON EDITION</h2>
-    <p>Flechas / A-D : Mover | Espacio : Disparar</p>
-    <p>Destruye a todos los enemigos para enfrentar al Boss!</p>
-    <button class="start-btn" id="startBtn">INICIAR JUEGO</button>
-  </div>
-</div>
-
+<canvas id="game"></canvas>
 <script>
-// ============================================================
-// CONFIGURACION GENERAL
-// ============================================================
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const W = canvas.width;
-const H = canvas.height;
+// =====================================================================
+//  SPACE INVADERS — NEON EDITION  (Vanilla JS + Canvas)
+//  Archivo único: index.html
+// =====================================================================
 
-const overlay = document.getElementById('overlay');
-const scoreDisplay = document.getElementById('scoreDisplay');
-const levelDisplay = document.getElementById('levelDisplay');
-const livesDisplay = document.getElementById('livesDisplay');
-const startBtn = document.getElementById('startBtn');
+// ─── Canvas & Contexto ───────────────────────────────────────────────
+const canvas = document.getElementById('game');
+const ctx    = canvas.getContext('2d');
+const W = 800, H = 640;
+canvas.width = W; canvas.height = H;
 
-// ============================================================
-// ESTADOS DEL JUEGO
-// ============================================================
-const STATE = { MENU: 0, PLAYING: 1, GAME_OVER: 2, LEVEL_WIN: 3, BOSS_INTRO: 4 };
-let gameState = STATE.MENU;
-let score = 0;
-let lives = 3;
-let level = 1;
-let shakeTimer = 0;
-let shakeIntensity = 0;
+// ─── Utilidades ──────────────────────────────────────────────────────
+const rand  = (a, b) => Math.random() * (b - a) + a;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp  = (a, b, t) => a + (b - a) * t;
+const dist  = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-// ============================================================
-// INPUT
-// ============================================================
-const keys = {};
-window.addEventListener('keydown', e => { keys[e.code] = true; e.preventDefault(); });
-window.addEventListener('keyup', e => { keys[e.code] = false; });
+// ─── Colores neón ────────────────────────────────────────────────────
+const NEON = {
+  cyan:    '#00ffff',
+  magenta: '#ff00ff',
+  green:   '#39ff14',
+  yellow:  '#ffff00',
+  red:     '#ff2244',
+  white:   '#ffffff',
+  blue:    '#4488ff',
+  orange:  '#ff8800',
+};
 
-// ============================================================
-// ESTRELLAS DE FONDO
-// ============================================================
+function glow(color, blur) {
+  ctx.shadowColor = color;
+  ctx.shadowBlur  = blur || 12;
+}
+function noGlow() {
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur  = 0;
+}
+
+// =====================================================================
+//  ESTRELLAS DE FONDO
+// =====================================================================
 class Star {
   constructor() { this.reset(true); }
-  reset(initial) {
-    this.x = Math.random() * W;
-    this.y = initial ? Math.random() * H : -5;
-    this.size = Math.random() * 2 + 0.5;
-    this.speed = this.size * 0.8 + 0.3;
-    this.alpha = Math.random() * 0.6 + 0.4;
-    this.twinkle = Math.random() * Math.PI * 2;
+  reset(init) {
+    this.x    = rand(0, W);
+    this.y    = init ? rand(0, H) : 0;
+    this.size = rand(0.4, 2);
+    this.speed = rand(20, 80);
+    this.bright = rand(0.3, 1);
   }
   update(dt) {
-    this.y += this.speed * 60 * dt;
-    this.twinkle += dt * 3;
-    if (this.y > H + 5) this.reset(false);
+    this.y += this.speed * dt;
+    if (this.y > H) this.reset(false);
   }
   draw() {
-    const a = this.alpha * (0.6 + 0.4 * Math.sin(this.twinkle));
-    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    ctx.globalAlpha = this.bright;
+    ctx.fillStyle = NEON.white;
+    ctx.fillRect(this.x, this.y, this.size, this.size);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// =====================================================================
+//  SISTEMA DE PARTÍCULAS
+// =====================================================================
+class Particle {
+  constructor(x, y, color, opts = {}) {
+    this.x = x; this.y = y;
+    this.vx = opts.vx ?? rand(-120, 120);
+    this.vy = opts.vy ?? rand(-120, 120);
+    this.life   = opts.life ?? rand(0.3, 0.9);
+    this.maxLife = this.life;
+    this.size   = opts.size ?? rand(1, 3.5);
+    this.color  = color;
+    this.decay  = opts.decay ?? 1;
+  }
+  update(dt) {
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.vy += 60 * dt; 
+    this.life -= dt * this.decay;
+  }
+  draw() {
+    const alpha = clamp(this.life / this.maxLife, 0, 1);
+    ctx.globalAlpha = alpha;
+    glow(this.color, 6);
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * alpha, 0, Math.PI * 2);
+    ctx.fill();
+    noGlow();
+    ctx.globalAlpha = 1;
+  }
+  dead() { return this.life <= 0; }
+}
+
+const particles = [];
+function spawnExplosion(x, y, color, count = 20) {
+  for (let i = 0; i < count; i++) {
+    particles.push(new Particle(x, y, color, {
+      vx: rand(-200, 200), vy: rand(-200, 200), life: rand(0.3, 1), size: rand(1.5, 4)
+    }));
+  }
+}
+function spawnTrail(x, y, color) {
+  particles.push(new Particle(x, y, color, {
+    vx: rand(-10, 10), vy: rand(20, 60), life: rand(0.15, 0.35), size: rand(1, 2.5), decay: 2
+  }));
+}
+
+// =====================================================================
+//  BALA
+// =====================================================================
+class Bullet {
+  constructor(x, y, speed, color, damage = 1, size = 3) {
+    this.x = x; this.y = y;
+    this.speed  = speed;  
+    this.color  = color;
+    this.damage = damage;
+    this.size   = size;
+    this.alive  = true;
+  }
+  update(dt) {
+    this.y += this.speed * dt;
+    if (this.y < -10 || this.y > H + 10) this.alive = false;
+  }
+  draw() {
+    glow(this.color, 10);
+    ctx.fillStyle = this.color;
+    ctx.fillRect(this.x - this.size / 2, this.y - this.size * 1.5, this.size, this.size * 3);
+    noGlow();
+    spawnTrail(this.x, this.y + this.size, this.color);
+  }
+}
+
+// =====================================================================
+//  BALA ESPECIAL DEL BOSS
+// =====================================================================
+class BossBullet extends Bullet {
+  constructor(x, y, vx, vy, color) {
+    super(x, y, 0, color, 1, 5);
+    this.vx = vx; this.vy = vy;
+  }
+  update(dt) {
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    if (this.y > H + 10 || this.y < -10 || this.x < -10 || this.x > W + 10) this.alive = false;
+  }
+  draw() {
+    glow(this.color, 14);
+    ctx.fillStyle = this.color;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
     ctx.fill();
+    noGlow();
   }
 }
+
+// =====================================================================
+//  JUGADOR
+// =====================================================================
+class Player {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = W / 2; this.y = H - 60;
+    this.w = 48; this.h = 32;
+    this.speed = 320;
+    this.lives = 3;
+    this.score = 0;
+    this.shootCooldown = 0;
+    this.invincible    = 0;
+    this.alive = true;
+  }
+  update(dt, keys) {
+    if (keys.left)  this.x -= this.speed * dt;
+    if (keys.right) this.x += this.speed * dt;
+    this.x = clamp(this.x, this.w / 2, W - this.w / 2);
+    this.shootCooldown -= dt;
+    this.invincible    -= dt;
+  }
+  tryShoot(bullets) {
+    if (this.shootCooldown <= 0) {
+      bullets.push(new Bullet(this.x, this.y - this.h / 2, -500, NEON.cyan, 1, 3));
+      this.shootCooldown = 0.18;
+    }
+  }
+  hit() {
+    if (this.invincible > 0) return false;
+    this.lives--;
+    this.invincible = 2;
+    if (this.lives <= 0) this.alive = false;
+    spawnExplosion(this.x, this.y, NEON.cyan, 30);
+    return true;
+  }
+  draw() {
+    if (!this.alive) return;
+    if (this.invincible > 0 && Math.floor(this.invincible * 10) % 2 === 0) return;
+    const x = this.x, y = this.y;
+    ctx.save();
+    glow(NEON.cyan, 18);
+    ctx.fillStyle = NEON.cyan;
+    ctx.beginPath();
+    ctx.moveTo(x, y - this.h / 2);
+    ctx.lineTo(x - this.w / 2, y + this.h / 2);
+    ctx.lineTo(x - this.w / 4, y + this.h / 4);
+    ctx.lineTo(x, y + this.h / 2 - 4);
+    ctx.lineTo(x + this.w / 4, y + this.h / 4);
+    ctx.lineTo(x + this.w / 2, y + this.h / 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = NEON.white;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    noGlow();
+    ctx.restore();
+    spawnTrail(x, y + this.h / 2 + 2, NEON.cyan);
+  }
+}
+
+// =====================================================================
+//  ENEMIGO BASE
+// =====================================================================
+class Enemy {
+  constructor(x, y, type) {
+    this.x = x; this.y = y;
+    this.type = type; 
+    this.w = 36; this.h = 28;
+    this.hp = type === 2 ? 3 : type === 1 ? 2 : 1;
+    this.maxHp   = this.hp;
+    this.alive   = true;
+    this.shootTimer = rand(1.5, 4);
+    this.flash    = 0;
+  }
+  update(dt, moveX, moveY) {
+    this.x += moveX;
+    this.y += moveY;
+    this.shootTimer -= dt;
+    this.flash -= dt;
+  }
+  tryShoot(bullets) {
+    if (this.shootTimer <= 0) {
+      this.shootTimer = rand(1.8, 4.5);
+      bullets.push(new Bullet(this.x, this.y + this.h / 2, 200, NEON.magenta, 1, 3));
+    }
+  }
+  hit(dmg = 1) {
+    this.hp -= dmg;
+    this.flash = 0.1;
+    if (this.hp <= 0) {
+      this.alive = false;
+      const colors = [NEON.green, NEON.yellow, NEON.orange];
+      spawnExplosion(this.x, this.y, colors[this.type] || NEON.green, 15);
+      return this.type === 2 ? 30 : this.type === 1 ? 20 : 10;
+    }
+    return 0;
+  }
+  draw() {
+    const x = this.x, y = this.y;
+    const colors = [NEON.green, NEON.yellow, NEON.orange];
+    const color  = this.flash > 0 ? NEON.white : colors[this.type];
+    ctx.save();
+    glow(color, 12);
+    ctx.fillStyle = color;
+    if (this.type === 0) {
+      ctx.fillRect(x - 14, y - 10, 28, 20);
+      ctx.fillRect(x - 8, y - 14, 16, 4);
+    } else if (this.type === 1) {
+      ctx.beginPath();
+      ctx.moveTo(x, y - 14);
+      ctx.lineTo(x + 18, y);
+      ctx.lineTo(x + 10, y + 14);
+      ctx.lineTo(x - 10, y + 14);
+      ctx.lineTo(x - 18, y);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(x - 16, y - 12, 32, 24);
+      ctx.fillRect(x - 8, y - 16, 16, 4);
+      ctx.fillRect(x - 10, y + 12, 20, 4);
+    }
+    noGlow();
+    ctx.restore();
+    if (this.type >= 1 && this.hp < this.maxHp) {
+      const barW = 30, barH = 3;
+      ctx.fillStyle = 'rgba(255,0,0,0.6)';
+      ctx.fillRect(x - barW / 2, y - this.h / 2 - 8, barW, barH);
+      ctx.fillStyle = NEON.green;
+      ctx.fillRect(x - barW / 2, y - this.h / 2 - 8, barW * (this.hp / this.maxHp), barH);
+    }
+  }
+}
+
+// =====================================================================
+//  BOSS
+// =====================================================================
+class Boss {
+  constructor() {
+    this.x = W / 2; this.y = -80;
+    this.targetY = 100;
+    this.w = 160; this.h = 80;
+    this.hp = 150; this.maxHp = 150;
+    this.alive = true;
+    this.entering = true;
+    this.phase = 0; 
+    this.shootTimer = 1;
+    this.specialTimer = 3;
+    this.moveTimer = 0;
+    this.moveDir = 1;
+    this.flash = 0;
+  }
+  update(dt) {
+    if (this.entering) {
+      this.y = lerp(this.y, this.targetY, dt * 1.5);
+      if (Math.abs(this.y - this.targetY) < 2) this.entering = false;
+      return;
+    }
+    this.moveTimer += dt;
+    this.x += Math.sin(this.moveTimer * 1.5) * 120 * dt;
+    this.x = clamp(this.x, this.w / 2 + 20, W - this.w / 2 - 20);
+    this.shootTimer -= dt;
+    this.specialTimer -= dt;
+    this.flash -= dt;
+    this.phase = this.hp > this.maxHp * 0.5 ? 0 : this.hp > this.maxHp * 0.25 ? 1 : 2;
+  }
+  tryShoot(bullets) {
+    if (this.entering) return;
+    if (this.shootTimer <= 0) {
+      const interval = this.phase === 2 ? 0.25 : this.phase === 1 ? 0.35 : 0.5;
+      this.shootTimer = interval;
+      if (this.phase >= 1) {
+        const angles = [-0.3, -0.15, 0, 0.15, 0.3];
+        angles.forEach(a => {
+          bullets.push(new BossBullet(this.x, this.y + this.h / 2, Math.sin(a) * 180, 250, NEON.red));
+        });
+      } else {
+        bullets.push(new Bullet(this.x, this.y + this.h / 2, 280, NEON.red, 1, 4));
+        if (this.phase === 0) {
+          bullets.push(new Bullet(this.x - 30, this.y + this.h / 2, 260, NEON.orange, 1, 3));
+          bullets.push(new Bullet(this.x + 30, this.y + this.h / 2, 260, NEON.orange, 1, 3));
+        }
+      }
+    }
+    if (this.specialTimer <= 0) {
+      this.specialTimer = this.phase === 2 ? 2.5 : 4;
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2;
+        const speed = 160;
+        bullets.push(new BossBullet(
+          this.x, this.y + this.h / 2,
+          Math.cos(angle) * speed,
+          Math.sin(angle) * speed + 60,
+          NEON.magenta
+        ));
+      }
+    }
+  }
+  hit(dmg = 1) {
+    this.hp -= dmg;
+    this.flash = 0.08;
+    spawnExplosion(this.x + rand(-40, 40), this.y + rand(-20, 20), NEON.orange, 5);
+    if (this.hp <= 0) {
+      this.alive = false;
+      spawnExplosion(this.x, this.y, NEON.yellow, 60);
+      spawnExplosion(this.x - 30, this.y + 20, NEON.red, 30);
+      spawnExplosion(this.x + 30, this.y - 10, NEON.orange, 30);
+      return 500;
+    }
+    return 0;
+  }
+  draw() {
+    const x = this.x, y = this.y;
+    const color = this.flash > 0 ? NEON.white : this.phase === 2 ? NEON.red : this.phase === 1 ? NEON.orange : NEON.magenta;
+    ctx.save();
+    glow(color, 22);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - this.h / 2);
+    ctx.lineTo(x + this.w / 2, y);
+    ctx.lineTo(x + this.w / 2 - 10, y + this.h / 2);
+    ctx.lineTo(x - this.w / 2 + 10, y + this.h / 2);
+    ctx.lineTo(x - this.w / 2, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = NEON.white;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(x - 20, y - 10, 40, 20);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    noGlow();
+    ctx.restore();
+    const barW = 200, barH = 12, barX = W / 2 - barW / 2, barY = 20;
+    ctx.fillStyle = 'rgba(60,0,0,0.8)';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = color;
+    glow(color, 8);
+    ctx.fillRect(barX + 2, barY + 2, (barW - 4) * (this.hp / this.maxHp), barH - 4);
+    noGlow();
+    ctx.fillStyle = NEON.white;
+    ctx.font = 'bold 14px Courier New';
+    ctx.textAlign = 'center';
+    ctx.fillText('BOSS', W / 2, barY + barH + 16);
+  }
+}
+
+// =====================================================================
+//  FORMACIÓN DE ENEMIGOS
+// =====================================================================
+class Formation {
+  constructor() {
+    this.enemies = [];
+    this.direction = 1;
+    this.speed = 50;
+    this.dropAmount = 22;
+    this.dropNext = false;
+    this.alive = true;
+    this.spawn();
+  }
+  spawn() {
+    const rows = 5, cols = 10;
+    const spacingX = 52, spacingY = 42;
+    const offsetX = (W - (cols - 1) * spacingX) / 2;
+    const offsetY = 60;
+    for (let r = 0; r < rows; r++) {
+      const type = r < 1 ? 2 : r < 3 ? 1 : 0;
+      for (let c = 0; c < cols; c++) {
+        const ex = offsetX + c * spacingX;
+        const ey = offsetY + r * spacingY;
+        this.enemies.push(new Enemy(ex, ey, type));
+      }
+    }
+  }
+  update(dt) {
+    const alive = this.enemies.filter(e => e.alive);
+    if (alive.length === 0) { this.alive = false; return; }
+    const speedMult = 1 + (50 - alive.length) * 0.03;
+    const curSpeed = this.speed * speedMult;
+    let moveX = this.direction * curSpeed * dt;
+    let moveY = 0;
+    let needDrop = false;
+    for (const e of alive) {
+      const nextX = e.x + moveX;
+      if (nextX - e.w / 2 < 10 || nextX + e.w / 2 > W - 10) {
+        needDrop = true;
+        break;
+      }
+    }
+    if (needDrop) {
+      this.direction *= -1;
+      moveX = 0;
+      moveY = this.dropAmount;
+    }
+    for (const e of this.enemies) {
+      if (e.alive) e.update(dt, moveX, moveY);
+    }
+  }
+  tryShoot(bullets) {
+    for (const e of this.enemies) {
+      if (e.alive) e.tryShoot(bullets);
+    }
+  }
+  draw() {
+    for (const e of this.enemies) {
+      if (e.alive) e.draw();
+    }
+  }
+  countAlive() {
+    return this.enemies.filter(e => e.alive).length;
+  }
+}
+
+// =====================================================================
+//  ESTADOS DEL JUEGO
+// =====================================================================
+const STATE = { MENU: 0, PLAYING: 1, BOSS_ENTER: 2, GAMEOVER: 3, VICTORY: 4 };
+let state = STATE.MENU;
+let player, formation, boss;
 let stars = [];
+let playerBullets = [];
+let enemyBullets  = [];
+let shakeTimer = 0, shakeIntensity = 0;
+let bossSpawned = false;
+let wave = 1;
+let transitionTimer = 0;
+let transitionText = '';
+
 function initStars() {
   stars = [];
   for (let i = 0; i < 120; i++) stars.push(new Star());
 }
 
-// ============================================================
-// SISTEMA DE PARTICULAS
-// ============================================================
-let particles = [];
-
-class Particle {
-  constructor(x, y, color, speedX, speedY, life, size) {
-    this.x = x; this.y = y;
-    this.color = color;
-    this.vx = speedX; this.vy = speedY;
-    this.life = life; this.maxLife = life;
-    this.size = size;
-  }
-  update(dt) {
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
-    this.vy += 80 * dt;
-    this.life -= dt;
-  }
-  draw() {
-    const a = Math.max(0, this.life / this.maxLife);
-    ctx.globalAlpha = a;
-    ctx.fillStyle = this.color;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size * a, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-  get dead() { return this.life <= 0; }
-}
-
-function spawnExplosion(x, y, color, count = 15) {
-  for (let i = 0; i < count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 200 + 50;
-    particles.push(new Particle(
-      x, y, color,
-      Math.cos(angle) * speed,
-      Math.sin(angle) * speed - 40,
-      Math.random() * 0.6 + 0.3,
-      Math.random() * 3 + 1.5
-    ));
-  }
-}
-
-// ============================================================
-// JUGADOR
-// ============================================================
-const player = {
-  x: W / 2, y: H - 60,
-  w: 40, h: 30,
-  speed: 300,
-  shootCooldown: 0,
-  shootRate: 0.2,
-  invincible: 0,
-  powerLevel: 0,
-  reset() {
-    this.x = W / 2; this.y = H - 60;
-    this.shootCooldown = 0;
-    this.invincible = 1.5;
-    this.powerLevel = 0;
-  },
-  update(dt) {
-    if (keys['ArrowLeft'] || keys['KeyA']) this.x -= this.speed * dt;
-    if (keys['ArrowRight'] || keys['KeyD']) this.x += this.speed * dt;
-    this.x = Math.max(this.w / 2, Math.min(W - this.w / 2, this.x));
-    this.shootCooldown -= dt;
-    if (this.invincible > 0) this.invincible -= dt;
-    if ((keys['Space'] || keys['ArrowUp']) && this.shootCooldown <= 0) {
-      this.shoot();
-    }
-  },
-  shoot() {
-    this.shootCooldown = this.shootRate;
-    playerBullets.push({ x: this.x, y: this.y - this.h / 2, vy: -500, w: 3, h: 12 });
-    if (this.powerLevel >= 1) {
-      playerBullets.push({ x: this.x - 15, y: this.y - this.h / 2 + 5, vy: -450, w: 2, h: 10 });
-      playerBullets.push({ x: this.x + 15, y: this.y - this.h / 2 + 5, vy: -450, w: 2, h: 10 });
-    }
-    if (this.powerLevel >= 2) {
-      playerBullets.push({ x: this.x - 25, y: this.y, vy: -400, w: 2, h: 8 });
-      playerBullets.push({ x: this.x + 25, y: this.y, vy: -400, w: 2, h: 8 });
-    }
-  },
-  draw() {
-    if (this.invincible > 0 && Math.sin(this.invincible * 30) > 0) return;
-    const cx = this.x, cy = this.y;
-    // Cuerpo de la nave
-    ctx.save();
-    ctx.shadowColor = '#0ff';
-    ctx.shadowBlur = 15;
-    ctx.strokeStyle = '#0ff';
-    ctx.fillStyle = '#0ff2';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - this.h / 2);
-    ctx.lineTo(cx - this.w / 2, cy + this.h / 2);
-    ctx.lineTo(cx - this.w / 4, cy + this.h / 3);
-    ctx.lineTo(cx + this.w / 4, cy + this.h / 3);
-    ctx.lineTo(cx + this.w / 2, cy + this.h / 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    // Cabina
-    ctx.fillStyle = '#0ff';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-    ctx.fill();
-    // Propulsion
-    if (Math.random() < 0.8) {
-      ctx.strokeStyle = '#f80';
-      ctx.shadowColor = '#f80';
-      ctx.beginPath();
-      ctx.moveTo(cx - 6, cy + this.h / 3);
-      ctx.lineTo(cx, cy + this.h / 3 + 8 + Math.random() * 10);
-      ctx.lineTo(cx + 6, cy + this.h / 3);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-};
-
-// ============================================================
-// BALAS DEL JUGADOR
-// ============================================================
-let playerBullets = [];
-
-function drawPlayerBullet(b) {
-  ctx.save();
-  ctx.shadowColor = '#0f0';
-  ctx.shadowBlur = 10;
-  ctx.fillStyle = '#0f0';
-  ctx.fillRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h);
-  ctx.restore();
-}
-
-// ============================================================
-// BALAS ENEMIGAS
-// ============================================================
-let enemyBullets = [];
-
-function drawEnemyBullet(b) {
-  ctx.save();
-  ctx.shadowColor = '#f0f';
-  ctx.shadowBlur = 10;
-  ctx.fillStyle = '#f0f';
-  ctx.beginPath();
-  ctx.arc(b.x, b.y, b.r || 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-// ============================================================
-// ENEMIGOS
-// ============================================================
-const ENEMY_TYPES = [
-  { color: '#f44', glow: '#f44', hp: 1, score: 100, shootChance: 0.001 },
-  { color: '#ff0', glow: '#ff0', hp: 2, score: 200, shootChance: 0.002 },
-  { color: '#0f0', glow: '#0f0', hp: 3, score: 300, shootChance: 0.003 },
-];
-
-let enemies = [];
-let enemyDir = 1;
-let enemySpeed = 40;
-let enemyDropAmount = 20;
-let enemyShootTimer = 0;
-
-function createEnemyFormation() {
-  enemies = [];
-  const cols = 10, rows = 4;
-  const spacing = 55;
-  const startX = (W - (cols - 1) * spacing) / 2;
-  const startY = 60;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const typeIdx = r < 1 ? 2 : r < 2 ? 1 : 0;
-      const type = ENEMY_TYPES[typeIdx];
-      enemies.push({
-        x: startX + c * spacing,
-        y: startY + r * spacing,
-        w: 32, h: 24,
-        type: type,
-        hp: type.hp,
-        alive: true,
-        animPhase: Math.random() * Math.PI * 2,
-      });
-    }
-  }
-  enemyDir = 1;
-  enemySpeed = 40 + (level - 1) * 10;
-}
-
-function drawEnemy(e) {
-  if (!e.alive) return;
-  const cx = e.x, cy = e.y;
-  const anim = Math.sin(e.animPhase) * 3;
-  ctx.save();
-  ctx.shadowColor = e.type.glow;
-  ctx.shadowBlur = 12;
-  ctx.strokeStyle = e.type.color;
-  ctx.fillStyle = e.type.color + '3';
-  ctx.lineWidth = 2;
-  // Cuerpo del alien
-  ctx.beginPath();
-  ctx.rect(cx - 14, cy - 10 + anim * 0.3, 28, 20);
-  ctx.fill();
-  ctx.stroke();
-  // Ojos
-  ctx.fillStyle = e.type.color;
-  ctx.fillRect(cx - 8, cy - 5, 5, 5);
-  ctx.fillRect(cx + 3, cy - 5, 5, 5);
-  // Antenas
-  ctx.beginPath();
-  ctx.moveTo(cx - 10, cy - 10 + anim * 0.3);
-  ctx.lineTo(cx - 14, cy - 18 + anim);
-  ctx.moveTo(cx + 10, cy - 10 + anim * 0.3);
-  ctx.lineTo(cx + 14, cy - 18 + anim);
-  ctx.stroke();
-  // Patas
-  ctx.beginPath();
-  ctx.moveTo(cx - 14, cy + 10 + anim * 0.3);
-  ctx.lineTo(cx - 20, cy + 18 - anim);
-  ctx.moveTo(cx + 14, cy + 10 + anim * 0.3);
-  ctx.lineTo(cx + 20, cy + 18 - anim);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function updateEnemies(dt) {
-  let needDrop = false;
-  const aliveEnemies = enemies.filter(e => e.alive);
-  if (aliveEnemies.length === 0) return;
-
-  // Mover lateralmente
-  for (const e of aliveEnemies) {
-    e.x += enemyDir * enemySpeed * dt;
-    e.animPhase += dt * 4;
-  }
-
-  // Verificar limites
-  for (const e of aliveEnemies) {
-    if (e.x + e.w / 2 > W - 10 || e.x - e.w / 2 < 10) {
-      needDrop = true;
-      break;
-    }
-  }
-
-  if (needDrop) {
-    enemyDir *= -1;
-    for (const e of aliveEnemies) {
-      e.y += enemyDropAmount;
-      // Si un enemigo llega abajo, game over
-      if (e.y + e.h / 2 > player.y - 10) {
-        gameOver();
-        return;
-      }
-    }
-  }
-
-  // Disparo enemigo
-  enemyShootTimer += dt;
-  if (enemyShootTimer > 0.5) {
-    enemyShootTimer = 0;
-    const shooters = aliveEnemies.filter(e => Math.random() < e.type.shootChance * (1 + level * 0.5));
-    // Al menos uno dispara por ronda si hay muchos
-    if (shooters.length === 0 && aliveEnemies.length > 0 && Math.random() < 0.3) {
-      const idx = Math.floor(Math.random() * aliveEnemies.length);
-      shooters.push(aliveEnemies[idx]);
-    }
-    for (const s of shooters) {
-      enemyBullets.push({
-        x: s.x, y: s.y + 15,
-        vy: 200 + level * 20,
-        vx: (Math.random() - 0.5) * 30,
-        r: 3
-      });
-    }
-  }
-}
-
-// ============================================================
-// BOSS
-// ============================================================
-const boss = {
-  x: W / 2, y: -80,
-  w: 120, h: 80,
-  hp: 100, maxHp: 100,
-  speed: 80,
-  dir: 1,
-  alive: false,
-  phase: 0,
-  phaseTimer: 0,
-  attackTimer: 0,
-  entryDone: false,
-
-  init() {
-    this.hp = 100;
-    this.maxHp = 100;
-    this.x = W / 2;
-    this.y = -80;
-    this.dir = 1;
-    this.alive = true;
-    this.phase = 0;
-    this.phaseTimer = 0;
-    this.attackTimer = 0;
-    this.entryDone = false;
-  },
-
-  update(dt) {
-    if (!this.alive) return;
-    // Entrada
-    if (!this.entryDone) {
-      this.y += 80 * dt;
-      if (this.y >= 80) { this.y = 80; this.entryDone = true; }
-      return;
-    }
-    // Movimiento lateral
-    this.x += this.dir * this.speed * dt;
-    if (this.x + this.w / 2 > W - 30) this.dir = -1;
-    if (this.x - this.w / 2 < 30) this.dir = 1;
-
-    this.phaseTimer += dt;
-    this.attackTimer += dt;
-
-    // Fase segun HP
-    if (this.hp > this.maxHp * 0.6) this.phase = 0;
-    else if (this.hp > this.maxHp * 0.3) this.phase = 1;
-    else this.phase = 2;
-
-    // Ataques segun fase
-    const atkRate = [1.2, 0.8, 0.5][this.phase];
-    if (this.attackTimer >= atkRate) {
-      this.attackTimer = 0;
-      this.attack();
-    }
-
-    // Genera particulas de motor
-    if (Math.random() < 0.3) {
-      particles.push(new Particle(
-        this.x + (Math.random() - 0.5) * 80,
-        this.y + this.h / 2,
-        '#f0f',
-        (Math.random() - 0.5) * 30, Math.random() * 60 + 20,
-        0.3, 2
-      ));
-    }
-  },
-
-  attack() {
-    if (this.phase === 0) {
-      // Disparo simple dirigido
-      const angle = Math.atan2(player.y - this.y, player.x - this.x);
-      enemyBullets.push({
-        x: this.x, y: this.y + this.h / 2,
-        vx: Math.cos(angle) * 220,
-        vy: Math.sin(angle) * 220,
-        r: 4
-      });
-    } else if (this.phase === 1) {
-      // Disparo triple en abanico
-      for (let i = -1; i <= 1; i++) {
-        const angle = Math.atan2(player.y - this.y, player.x - this.x) + i * 0.25;
-        enemyBullets.push({
-          x: this.x, y: this.y + this.h / 2,
-          vx: Math.cos(angle) * 250,
-          vy: Math.sin(angle) * 250,
-          r: 4
-        });
-      }
-    } else {
-      // Rafaga circular
-      const count = 12;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 / count) * i + this.phaseTimer;
-        enemyBullets.push({
-          x: this.x, y: this.y,
-          vx: Math.cos(angle) * 160,
-          vy: Math.sin(angle) * 160,
-          r: 3.5
-        });
-      }
-    }
-  },
-
-  draw() {
-    if (!this.alive) return;
-    const cx = this.x, cy = this.y;
-    ctx.save();
-
-    // Barra de salud del boss
-    if (this.entryDone) {
-      const barW = 200, barH = 12;
-      const barX = W / 2 - barW / 2, barY = 20;
-      ctx.fillStyle = '#333';
-      ctx.fillRect(barX, barY, barW, barH);
-      const hpRatio = this.hp / this.maxHp;
-      const hpColor = hpRatio > 0.6 ? '#f0f' : hpRatio > 0.3 ? '#f80' : '#f00';
-      ctx.fillStyle = hpColor;
-      ctx.shadowColor = hpColor;
-      ctx.shadowBlur = 8;
-      ctx.fillRect(barX, barY, barW * hpRatio, barH);
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(barX, barY, barW, barH);
-      ctx.fillStyle = '#fff';
-      ctx.font = '11px Courier New';
-      ctx.textAlign = 'center';
-      ctx.fillText('BOSS', W / 2, barY + barH + 14);
-    }
-
-    // Cuerpo del boss
-    ctx.shadowColor = '#f0f';
-    ctx.shadowBlur = 20;
-    ctx.strokeStyle = '#f0f';
-    ctx.fillStyle = '#f0f2';
-    ctx.lineWidth = 3;
-
-    // Forma hexagonal
-    ctx.beginPath();
-    const sides = 6;
-    for (let i = 0; i < sides; i++) {
-      const angle = (Math.PI * 2 / sides) * i - Math.PI / 2;
-      const rx = 60 + Math.sin(this.phaseTimer * 2 + i) * 5;
-      const ry = 40 + Math.sin(this.phaseTimer * 2 + i) * 3;
-      const px = cx + Math.cos(angle) * rx;
-      const py = cy + Math.sin(angle) * ry;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Ojo central
-    const eyePulse = 6 + Math.sin(this.phaseTimer * 5) * 3;
-    ctx.fillStyle = this.phase === 2 ? '#f00' : this.phase === 1 ? '#f80' : '#f0f';
-    ctx.shadowColor = ctx.fillStyle;
-    ctx.shadowBlur = 25;
-    ctx.beginPath();
-    ctx.arc(cx, cy, eyePulse, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Cannones laterales
-    const cannonY = cy + 10 + Math.sin(this.phaseTimer * 3) * 5;
-    ctx.strokeStyle = '#f0f';
-    ctx.lineWidth = 2;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(cx + side * 40, cy);
-      ctx.lineTo(cx + side * 55, cannonY);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cx + side * 55, cannonY, 4, 0, Math.PI * 2);
-      ctx.fillStyle = '#f0f';
-      ctx.fill();
-    }
-
-    ctx.restore();
-  },
-
-  takeDamage(dmg) {
-    this.hp -= dmg;
-    score += 50;
-    shakeTimer = 0.05;
-    shakeIntensity = 2;
-    if (this.hp <= 0) {
-      this.alive = false;
-      score += 2000;
-      spawnExplosion(this.x, this.y, '#f0f', 40);
-      spawnExplosion(this.x, this.y, '#ff0', 30);
-      spawnExplosion(this.x, this.y, '#fff', 20);
-      shakeTimer = 0.5;
-      shakeIntensity = 8;
-    }
-  }
-};
-
-// ============================================================
-// POWERUPS
-// ============================================================
-let powerups = [];
-const POWERUP_TYPES = [
-  { type: 'power', color: '#0ff', label: 'P' },
-  { type: 'life', color: '#0f0', label: '+' },
-];
-
-function spawnPowerup(x, y) {
-  if (Math.random() < 0.12) {
-    const pt = POWERUP_TYPES[Math.random() < 0.7 ? 0 : 1];
-    powerups.push({ x, y, vy: 80, ...pt, size: 12, pulse: 0 });
-  }
-}
-
-// ============================================================
-// COLISIONES
-// ============================================================
-function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
-  return ax - aw / 2 < bx + bw / 2 &&
-         ax + aw / 2 > bx - bw / 2 &&
-         ay - ah / 2 < by + bh / 2 &&
-         ay + ah / 2 > by - bh / 2;
-}
-
-function checkCollisions() {
-  // Balas del jugador vs enemigos
-  for (const b of playerBullets) {
-    for (const e of enemies) {
-      if (!e.alive) continue;
-      if (rectsOverlap(b.x, b.y, b.w, b.h, e.x, e.y, e.w, e.h)) {
-        b.dead = true;
-        e.hp--;
-        if (e.hp <= 0) {
-          e.alive = false;
-          score += e.type.score;
-          spawnExplosion(e.x, e.y, e.type.color, 15);
-          spawnPowerup(e.x, e.y);
-          shakeTimer = 0.1;
-          shakeIntensity = 3;
-        }
-        break;
-      }
-    }
-    // Balas del jugador vs boss
-    if (boss.alive && boss.entryDone && !b.dead) {
-      if (rectsOverlap(b.x, b.y, b.w, b.h, boss.x, boss.y, boss.w, boss.h)) {
-        b.dead = true;
-        boss.takeDamage(5);
-        spawnExplosion(b.x, b.y, '#f0f', 5);
-      }
-    }
-  }
-
-  // Balas enemigas vs jugador
-  if (player.invincible <= 0) {
-    for (const b of enemyBullets) {
-      const dx = b.x - player.x;
-      const dy = b.y - player.y;
-      if (Math.sqrt(dx * dx + dy * dy) < 18) {
-        b.dead = true;
-        playerHit();
-        break;
-      }
-    }
-  }
-
-  // Enemigos vs jugador (colision directa)
-  if (player.invincible <= 0) {
-    for (const e of enemies) {
-      if (!e.alive) continue;
-      if (rectsOverlap(player.x, player.y, player.w, player.h, e.x, e.y, e.w, e.h)) {
-        e.alive = false;
-        playerHit();
-        spawnExplosion(e.x, e.y, e.type.color, 15);
-        break;
-      }
-    }
-  }
-
-  // Powerups vs jugador
-  for (const p of powerups) {
-    if (rectsOverlap(player.x, player.y, player.w + 10, player.h + 10, p.x, p.y, p.size * 2, p.size * 2)) {
-      p.dead = true;
-      if (p.type === 'power') {
-        player.powerLevel = Math.min(2, player.powerLevel + 1);
-        spawnExplosion(p.x, p.y, '#0ff', 10);
-      } else if (p.type === 'life') {
-        lives = Math.min(5, lives + 1);
-        spawnExplosion(p.x, p.y, '#0f0', 10);
-      }
-    }
-  }
-}
-
-function playerHit() {
-  lives--;
-  player.invincible = 2;
-  player.powerLevel = Math.max(0, player.powerLevel - 1);
-  shakeTimer = 0.3;
-  shakeIntensity = 6;
-  spawnExplosion(player.x, player.y, '#0ff', 20);
-  if (lives <= 0) {
-    gameOver();
-  }
-}
-
-// ============================================================
-// GAME FLOW
-// ============================================================
-let bossActive = false;
-
 function startGame() {
-  score = 0;
-  lives = 3;
-  level = 1;
-  gameState = STATE.PLAYING;
-  overlay.classList.add('hidden');
-  startLevel();
-}
-
-function startLevel() {
-  player.reset();
+  player = new Player();
   playerBullets = [];
-  enemyBullets = [];
-  powerups = [];
-  particles = [];
-  bossActive = false;
-  createEnemyFormation();
-  boss.alive = false;
-  updateUI();
+  enemyBullets  = [];
+  particles.length = 0;
+  formation = new Formation();
+  boss = null;
+  bossSpawned = false;
+  wave = 1;
+  state = STATE.PLAYING;
 }
 
-function startBoss() {
-  gameState = STATE.BOSS_INTRO;
-  boss.init();
-  bossActive = true;
-  enemyBullets = [];
-  setTimeout(() => {
-    if (gameState === STATE.BOSS_INTRO) {
-      gameState = STATE.PLAYING;
+// ─── Input ────────────────────────────────────────────────────────────
+const keys = { left: false, right: false, shoot: false };
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft'  || e.key === 'a') keys.left  = true;
+  if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+  if (e.key === ' ') { keys.shoot = true; e.preventDefault(); }
+  if (e.key === 'Enter') {
+    if (state === STATE.MENU) startGame();
+    if (state === STATE.GAMEOVER || state === STATE.VICTORY) state = STATE.MENU;
+  }
+});
+document.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft'  || e.key === 'a') keys.left  = false;
+  if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+  if (e.key === ' ') keys.shoot = false;
+});
+
+// =====================================================================
+//  COLISIONES
+// =====================================================================
+function rectCollide(a, b) {
+  return Math.abs(a.x - b.x) < (a.w + (b.w || b.size * 2)) / 2 &&
+         Math.abs(a.y - b.y) < (a.h + (b.h || b.size * 2)) / 2;
+}
+
+function bulletHitsEnemy(b, e) {
+  return Math.abs(b.x - e.x) < (e.w + b.size) / 2 &&
+         Math.abs(b.y - e.y) < (e.h + b.size * 3) / 2;
+}
+
+function bulletHitsPlayer(b, p) {
+  return Math.abs(b.x - p.x) < (p.w + b.size) / 2 &&
+         Math.abs(b.y - p.y) < (p.h + b.size * 3) / 2;
+}
+
+function bulletHitsBoss(b, boss) {
+  return Math.abs(b.x - boss.x) < (boss.w + b.size) / 2 &&
+         Math.abs(b.y - boss.y) < (boss.h + b.size * 3) / 2;
+}
+
+// =====================================================================
+//  UPDATE
+// =====================================================================
+function update(dt) {
+  for (const s of stars) s.update(dt);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update(dt);
+    if (particles[i].dead()) particles.splice(i, 1);
+  }
+  shakeTimer -= dt;
+
+  if (transitionTimer > 0) { transitionTimer -= dt; return; }
+
+  switch (state) {
+    case STATE.PLAYING:
+    case STATE.BOSS_ENTER:
+      updateGame(dt);
+      break;
+  }
+}
+
+function updateGame(dt) {
+  player.update(dt, keys);
+  if (keys.shoot) player.tryShoot(playerBullets);
+
+  for (let i = playerBullets.length - 1; i >= 0; i--) {
+    playerBullets[i].update(dt);
+    if (!playerBullets[i].alive) playerBullets.splice(i, 1);
+  }
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    enemyBullets[i].update(dt);
+    if (!enemyBullets[i].alive) enemyBullets.splice(i, 1);
+  }
+
+  if (!bossSpawned) {
+    formation.update(dt);
+    formation.tryShoot(enemyBullets);
+
+    for (let i = playerBullets.length - 1; i >= 0; i--) {
+      const b = playerBullets[i];
+      for (const e of formation.enemies) {
+        if (e.alive && bulletHitsEnemy(b, e)) {
+          const pts = e.hit(b.damage);
+          player.score += pts;
+          b.alive = false;
+          break;
+        }
+      }
     }
-  }, 1500);
+    if (!formation.alive) {
+      bossSpawned = true;
+      boss = new Boss();
+      state = STATE.BOSS_ENTER;
+    }
+  } else {
+    boss.update(dt);
+    boss.tryShoot(enemyBullets);
+    for (let i = playerBullets.length - 1; i >= 0; i--) {
+      const b = playerBullets[i];
+      if (boss.alive && bulletHitsBoss(b, boss)) {
+        const pts = boss.hit(b.damage);
+        player.score += pts;
+        b.alive = false;
+        if (!boss.alive) {
+          transitionTimer = 2;
+          transitionText = '¡NIVEL COMPLETADO!';
+          setTimeout(() => { state = STATE.VICTORY; }, 2000);
+        }
+      }
+    }
+  }
+
+  for (const b of enemyBullets) {
+    if (b.alive && player.alive && player.invincible <= 0 && bulletHitsPlayer(b, player)) {
+      player.hit();
+      b.alive = false;
+      shakeTimer = 0.3;
+      shakeIntensity = 8;
+      if (!player.alive) {
+        transitionTimer = 1.5;
+        transitionText = 'GAME OVER';
+        setTimeout(() => { state = STATE.GAMEOVER; }, 1500);
+      }
+    }
+  }
+
+  for (const e of formation.enemies) {
+    if (e.alive && player.alive && player.invincible <= 0 && rectCollide(player, e)) {
+      player.hit();
+      e.hit(99);
+      shakeTimer = 0.3;
+      shakeIntensity = 8;
+      if (!player.alive) {
+        transitionTimer = 1.5;
+        transitionText = 'GAME OVER';
+        setTimeout(() => { state = STATE.GAMEOVER; }, 1500);
+      }
+    }
+  }
+
+  if (formation.alive) {
+    for (const e of formation.enemies) {
+      if (e.alive && e.y + e.h / 2 > player.y - 20) {
+        player.alive = false;
+        state = STATE.GAMEOVER;
+      }
+    }
+  }
 }
 
-function gameOver() {
-  gameState = STATE.GAME_OVER;
-  shakeTimer = 0;
-  overlay.classList.remove('hidden');
-  overlay.innerHTML = `
-    <h1 style="color:#f44;text-shadow:0 0 20px #f44,0 0 40px #f44">GAME OVER</h1>
-    <p class="score-display">PUNTUACION: ${score}</p>
-    <p>Nivel alcanzado: ${level}</p>
-    <button class="start-btn" onclick="startGame()">REINTENTAR</button>
-  `;
+// =====================================================================
+//  DRAW
+// =====================================================================
+function draw() {
+  ctx.save();
+  if (shakeTimer > 0) {
+    ctx.translate(rand(-shakeIntensity, shakeIntensity), rand(-shakeIntensity, shakeIntensity));
+  }
+  ctx.fillStyle = '#05050f';
+  ctx.fillRect(0, 0, W, H);
+  for (const s of stars) s.draw();
+  for (const p of particles) p.draw();
+
+  switch (state) {
+    case STATE.MENU:
+      drawMenu();
+      break;
+    case STATE.PLAYING:
+    case STATE.BOSS_ENTER:
+      drawGame();
+      drawHUD();
+      break;
+    case STATE.GAMEOVER:
+      drawGame();
+      drawHUD();
+      drawGameOver();
+      break;
+    case STATE.VICTORY:
+      drawGame();
+      drawHUD();
+      drawVictory();
+      break;
+  }
+
+  if (transitionTimer > 0) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = NEON.yellow;
+    ctx.font = 'bold 42px Courier New';
+    ctx.textAlign = 'center';
+    glow(NEON.yellow, 20);
+    ctx.fillText(transitionText, W / 2, H / 2);
+    noGlow();
+  }
+  ctx.restore();
 }
 
-function levelWin() {
-  gameState = STATE.LEVEL_WIN;
-  overlay.classList.remove('hidden');
-  overlay.innerHTML = `
-    <h1 style="color:#0f0;text-shadow:0 0 20px #0f0,0 0 40px #0f0">NIVEL ${level} COMPLETADO!</h1>
-    <p class="score-display">PUNTUACION: ${score}</p>
-    <button class="start-btn" onclick="nextLevel()">SIGUIENTE NIVEL</button>
-  `;
+function drawGame() {
+  for (const b of playerBullets) b.draw();
+  for (const b of enemyBullets)  b.draw();
+  if (formation.alive) formation.draw();
+  if (boss && boss.alive) boss.draw();
+  player.draw();
 }
 
-window.nextLevel = function() {
-  level++;
-  gameState = STATE.PLAYING;
-  overlay.classList.add('hidden');
-  startLevel();
-};
-
-// ============================================================
-// UI
-// ============================================================
-function updateUI() {
-  scoreDisplay.textContent = `SCORE: ${score}`;
-  levelDisplay.textContent = `LEVEL ${level}`;
-  let livesHTML = 'LIVES: ';
-  for (let i = 0; i < lives; i++) livesHTML += '<span>\u2665</span> ';
-  livesDisplay.innerHTML = livesHTML;
+function drawHUD() {
+  ctx.font = 'bold 18px Courier New';
+  ctx.textAlign = 'left';
+  glow(NEON.cyan, 8);
+  ctx.fillStyle = NEON.cyan;
+  ctx.fillText(`SCORE: ${player.score}`, 16, 36);
+  noGlow();
+  ctx.textAlign = 'right';
+  glow(NEON.red, 8);
+  ctx.fillStyle = NEON.red;
+  let livesText = '';
+  for (let i = 0; i < player.lives; i++) livesText += '♥ ';
+  ctx.fillText(livesText, W - 16, 36);
+  noGlow();
+  if (bossSpawned && boss && boss.alive) {
+    boss.draw();
+  }
 }
 
-// ============================================================
-// GAME LOOP
-// ============================================================
+function drawMenu() {
+  glow(NEON.cyan, 30);
+  ctx.fillStyle = NEON.cyan;
+  ctx.font = 'bold 52px Courier New';
+  ctx.textAlign = 'center';
+  ctx.fillText('SPACE INVADERS', W / 2, H / 2 - 80);
+  ctx.font = '22px Courier New';
+  ctx.fillStyle = NEON.magenta;
+  glow(NEON.magenta, 15);
+  ctx.fillText('— NEON EDITION —', W / 2, H / 2 - 40);
+  noGlow();
+  ctx.fillStyle = NEON.white;
+  ctx.font = '16px Courier New';
+  ctx.fillText('← → o A D : Mover', W / 2, H / 2 + 20);
+  ctx.fillText('ESPACIO : Disparar', W / 2, H / 2 + 48);
+  const pulse = Math.sin(Date.now() / 400) * 0.3 + 0.7;
+  ctx.globalAlpha = pulse;
+  glow(NEON.green, 20);
+  ctx.fillStyle = NEON.green;
+  ctx.font = 'bold 22px Courier New';
+  ctx.fillText('PRESIONA ENTER PARA INICIAR', W / 2, H / 2 + 110);
+  noGlow();
+  ctx.globalAlpha = 1;
+}
+
+function drawGameOver() {
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(0, 0, W, H);
+  glow(NEON.red, 30);
+  ctx.fillStyle = NEON.red;
+  ctx.font = 'bold 56px Courier New';
+  ctx.textAlign = 'center';
+  ctx.fillText('GAME OVER', W / 2, H / 2 - 30);
+  noGlow();
+  ctx.fillStyle = NEON.white;
+  ctx.font = '20px Courier New';
+  ctx.fillText(`Puntuación final: ${player.score}`, W / 2, H / 2 + 20);
+  ctx.fillStyle = NEON.yellow;
+  ctx.font = '16px Courier New';
+  ctx.fillText('Presiona ENTER para volver al menú', W / 2, H / 2 + 70);
+}
+
+function drawVictory() {
+  ctx.fillStyle = 'rgba(0,0,0,0.65)';
+  ctx.fillRect(0, 0, W, H);
+  glow(NEON.green, 30);
+  ctx.fillStyle = NEON.green;
+  ctx.font = 'bold 48px Courier New';
+  ctx.textAlign = 'center';
+  ctx.fillText('¡NIVEL COMPLETADO!', W / 2, H / 2 - 40);
+  noGlow();
+  glow(NEON.yellow, 15);
+  ctx.fillStyle = NEON.yellow;
+  ctx.font = 'bold 28px Courier New';
+  ctx.fillText(`Puntuación: ${player.score}`, W / 2, H / 2 + 20);
+  noGlow();
+  ctx.fillStyle = NEON.white;
+  ctx.font = '16px Courier New';
+  ctx.fillText('Presiona ENTER para volver al menú', W / 2, H / 2 + 80);
+}
+
+// =====================================================================
+//  GAME LOOP
+// =====================================================================
 let lastTime = 0;
-
 function gameLoop(timestamp) {
   const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
   lastTime = timestamp;
-
-  // Limpiar
-  ctx.clearRect(0, 0, W, H);
-
-  // Fondo
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, '#000510');
-  grad.addColorStop(1, '#0a0020');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Estrellas
-  for (const s of stars) { s.update(dt); s.draw(); }
-
-  // Screen shake
-  if (shakeTimer > 0) {
-    shakeTimer -= dt;
-    ctx.save();
-    ctx.translate(
-      (Math.random() - 0.5) * shakeIntensity * 2,
-      (Math.random() - 0.5) * shakeIntensity * 2
-    );
-  }
-
-  if (gameState === STATE.PLAYING || gameState === STATE.BOSS_INTRO) {
-    // Actualizar jugador
-    player.update(dt);
-
-    // Actualizar enemigos
-    if (!bossActive) {
-      updateEnemies(dt);
-      // Verificar si todos los enemigos estan muertos
-      if (enemies.every(e => !e.alive)) {
-        startBoss();
-      }
-    }
-
-    // Actualizar boss
-    if (bossActive) {
-      boss.update(dt);
-    }
-
-    // Actualizar balas del jugador
-    for (const b of playerBullets) {
-      b.y += b.vy * dt;
-      if (b.y < -20) b.dead = true;
-    }
-
-    // Actualizar balas enemigas
-    for (const b of enemyBullets) {
-      b.x += (b.vx || 0) * dt;
-      b.y += b.vy * dt;
-      if (b.y > H + 20 || b.x < -20 || b.x > W + 20) b.dead = true;
-    }
-
-    // Powerups
-    for (const p of powerups) {
-      p.y += p.vy * dt;
-      p.pulse += dt * 5;
-      if (p.y > H + 20) p.dead = true;
-    }
-
-    // Colisiones
-    checkCollisions();
-
-    // Limpiar muertos
-    playerBullets = playerBullets.filter(b => !b.dead);
-    enemyBullets = enemyBullets.filter(b => !b.dead);
-    powerups = powerups.filter(p => !p.dead);
-
-    // Verificar victoria de nivel (boss derrotado)
-    if (bossActive && !boss.alive) {
-      levelWin();
-    }
-
-    // Dibujar enemigos
-    for (const e of enemies) drawEnemy(e);
-
-    // Dibujar boss
-    if (bossActive) boss.draw();
-
-    // Dibujar balas
-    for (const b of playerBullets) drawPlayerBullet(b);
-    for (const b of enemyBullets) drawEnemyBullet(b);
-
-    // Dibujar powerups
-    for (const p of powerups) {
-      ctx.save();
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 12;
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = 2;
-      const s = p.size + Math.sin(p.pulse) * 3;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, s, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = p.color;
-      ctx.font = 'bold 14px Courier New';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(p.label, p.x, p.y);
-      ctx.restore();
-    }
-
-    // Dibujar jugador
-    player.draw();
-
-    // Boss intro overlay
-    if (gameState === STATE.BOSS_INTRO) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#f0f';
-      ctx.shadowColor = '#f0f';
-      ctx.shadowBlur = 30;
-      ctx.font = 'bold 48px Courier New';
-      ctx.textAlign = 'center';
-      ctx.fillText('WARNING', W / 2, H / 2 - 30);
-      ctx.font = '24px Courier New';
-      ctx.fillText('BOSS INCOMING', W / 2, H / 2 + 20);
-      ctx.restore();
-    }
-
-    updateUI();
-  }
-
-  // Particulas (siempre)
-  for (const p of particles) { p.update(dt); p.draw(); }
-  particles = particles.filter(p => !p.dead);
-
-  if (shakeTimer > 0) ctx.restore();
-
+  update(dt);
+  draw();
   requestAnimationFrame(gameLoop);
 }
 
-// ============================================================
-// INICIO
-// ============================================================
 initStars();
-startBtn.addEventListener('click', startGame);
-window.startGame = startGame;
-
-// Permitir iniciar con Enter/Space desde menu
-window.addEventListener('keydown', e => {
-  if (gameState === STATE.MENU || gameState === STATE.GAME_OVER || gameState === STATE.LEVEL_WIN) {
-    if (e.code === 'Enter' || e.code === 'Space') {
-      if (gameState === STATE.LEVEL_WIN) {
-        nextLevel();
-      } else {
-        startGame();
-      }
-    }
-  }
-});
-
-lastTime = performance.now();
 requestAnimationFrame(gameLoop);
+
 </script>
 </body>
 </html>
