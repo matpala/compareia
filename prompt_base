@@ -1,0 +1,10 @@
+Crea un clon moderno de Space Invaders en un solo archivo HTML (o tres archivos bien enlazados) usando solo vanilla JavaScript + Canvas + CSS. Sin librerías externas.
+Debe incluir:
+Nave del jugador con movimiento y disparo
+Formación de enemigos que bajan y se mueven lateralmente
+Enemigos que disparan
+Sistema de vidas y puntuación
+Un Boss al final del primer nivel con más vida, barra de salud y ataques más complejos
+Estilo visual moderno con efectos (neón, partículas, fondo con estrellas)
+Pantallas de Game Over y Victoria de nivel
+Genera el código completo, bien estructurado y comentado.

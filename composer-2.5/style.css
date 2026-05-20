@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Neon Invaders — Estilos modernos (neón, glass, tipografía)
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-deep: #050510;
+  --neon-cyan: #00f5ff;
+  --neon-magenta: #ff00aa;
+  --neon-lime: #39ff14;
+  --neon-orange: #ff6b00;
+  --glass: rgba(10, 15, 40, 0.75);
+  --text-dim: #8a9bb8;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: #e8f0ff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 1rem;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0, 80, 120, 0.25), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(120, 0, 80, 0.15), transparent),
+    var(--bg-deep);
+}
+
+/* HUD superior */
+.hud {
+  display: flex;
+  width: 100%;
+  max-width: 900px;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0.5rem 0.25rem 0.75rem;
+  gap: 1rem;
+}
+
+.hud-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hud-center {
+  align-items: center;
+  text-align: center;
+}
+
+.hud-right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.hud-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.hud-value {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  text-shadow:
+    0 0 8px var(--neon-cyan),
+    0 0 20px rgba(0, 245, 255, 0.4);
+}
+
+.lives-display {
+  color: var(--neon-magenta);
+  text-shadow:
+    0 0 8px var(--neon-magenta),
+    0 0 16px rgba(255, 0, 170, 0.4);
+  letter-spacing: 0.15em;
+}
+
+/* Contenedor del canvas */
+.game-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(0, 245, 255, 0.2),
+    0 0 40px rgba(0, 245, 255, 0.15),
+    0 0 80px rgba(255, 0, 170, 0.08),
+    inset 0 0 60px rgba(0, 0, 0, 0.5);
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  background: #020208;
+  cursor: crosshair;
+}
+
+/* Overlay (menú, game over, victoria) */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 4, 12, 0.82);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-panel {
+  text-align: center;
+  padding: 2.5rem 3rem;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  box-shadow:
+    0 0 30px rgba(0, 245, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  max-width: 90%;
+}
+
+.overlay-panel h1 {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 1rem;
+  filter: drop-shadow(0 0 12px rgba(0, 245, 255, 0.5));
+}
+
+.overlay-panel p {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.controls-hint {
+  font-size: 0.85rem !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0 !important;
+  opacity: 0.7;
+}
+
+.neon-btn {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  padding: 0.85rem 2.5rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #020208;
+  background: linear-gradient(135deg, var(--neon-cyan), #00c4d4);
+  box-shadow:
+    0 0 20px rgba(0, 245, 255, 0.6),
+    0 4px 0 #008899;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.neon-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 30px rgba(0, 245, 255, 0.8),
+    0 6px 0 #008899;
+}
+
+.neon-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 15px rgba(0, 245, 255, 0.5),
+    0 2px 0 #008899;
+}
+
+/* Variantes de overlay */
+.overlay.victory .overlay-panel {
+  border-color: rgba(57, 255, 20, 0.4);
+  box-shadow: 0 0 30px rgba(57, 255, 20, 0.25);
+}
+
+.overlay.gameover .overlay-panel {
+  border-color: rgba(255, 0, 170, 0.4);
+  box-shadow: 0 0 30px rgba(255, 0, 170, 0.25);
+}
+
+.overlay.gameover h1 {
+  background: linear-gradient(90deg, var(--neon-magenta), var(--neon-orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.overlay.victory h1 {
+  background: linear-gradient(90deg, var(--neon-lime), var(--neon-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
